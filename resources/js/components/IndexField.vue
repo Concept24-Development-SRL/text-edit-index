@@ -13,13 +13,18 @@
 </template>
 
 <script>
-    import { FormField, HandlesValidationErrors } from 'laravel-nova'
+    // import { FormField, HandlesValidationErrors } from 'laravel-nova'
 
     export default {
-        mixins: [FormField, HandlesValidationErrors],
+        // mixins: [FormField, HandlesValidationErrors],
 
         props: ['resourceName', 'field'],
-
+        data() {
+            return {
+                loading: false,
+                value:this.field.value,
+            }
+        },
         methods: {
             /*
              * Set the initial, internal value for the field.
@@ -44,9 +49,8 @@
                     })
                     .then(data=>{
                         if (data.data.success)
-                            this.$toasted.show(data.data.message, { type: 'success' })
-                        else
-                            this.$toasted.show(data.data.message, { type: 'error' })
+                            Nova.success(data.data.message);
+
                     });
             },
         },
