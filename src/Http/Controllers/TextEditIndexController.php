@@ -3,55 +3,68 @@
 namespace Concept24\TextEditIndex\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use Concept24\TextEditIndex\TextEditIndex;
 use Illuminate\Support\Str;
+use Laravel\Nova\Http\Requests\NovaRequest;
 
 class TextEditIndexController extends Controller
 {
-
     /**
-     * Update model field value
+     * Updates one inline-editable attribute of a record of the Nova resource named in the route.
      *
-     * @param Request $request
-     * @return array
+     * Only attributes that the resource itself exposes as a TextEditIndex field on its index can be written,
+     * and only by users whose policy allows updating the record.
      */
-    public function update(Request $request)
+    public function update(NovaRequest $request)
     {
-        $id = $request->id;
-        $field = $request->field;
-        $value = $request->value;
-        $value_type = $request->value_type;
-        $result = collect();
-        if($value_type == 'number' && !empty($value)){
-            $value  = Str::replace(',', '.', $value);
-            $result = Str::of($value)->matchAll('/[^0-9.]/');
-        }elseif($value_type =="negative_number" && !empty($value)){
-            $value  = Str::replace(',', '.', $value);
-            $result = Str::of($value)->matchAll('/[^0-9.-]/');
-        }
+        $resourceClass = $request->resource();
+        $attribute     = (string) $request->input('field');
 
-        if($result->count() > 0){
+        $model = $request->model()->newQuery()->find($request->input('id'));
+
+        if (! $model) {
             return response([
                 'success' => false,
-                'message' => "Campul {$request->fieldName} trebuie sa contina o valoare numerica."
-            ],500);
+                'message' => "Campul {$request->fieldName} nu a putut fi actualizat deoarece inregistrarea nu mai exista.",
+            ], 500);
         }
-        //create an instance of a object
-        $obj = $request->object::find($id);
 
-        if (!$obj)
+        $resource = new $resourceClass($model);
+
+        abort_unless($resource->authorizedToUpdate($request), 403);
+
+        $field = $resource->buildAvailableFields($request, ['fieldsForIndex'])->first(
+            fn ($candidate) => $candidate instanceof TextEditIndex && $candidate->attribute === $attribute
+        );
+
+        abort_if($field === null, 422, 'Campul nu poate fi editat inline.');
+
+        $value     = $request->input('value');
+        $valueType = $field->meta['value_type'] ?? null;
+        $invalid   = collect();
+
+        if ($valueType == 'number' && ! empty($value)) {
+            $value   = Str::replace(',', '.', $value);
+            $invalid = Str::of($value)->matchAll('/[^0-9.]/');
+        } elseif ($valueType == 'negative_number' && ! empty($value)) {
+            $value   = Str::replace(',', '.', $value);
+            $invalid = Str::of($value)->matchAll('/[^0-9.-]/');
+        }
+
+        if ($invalid->count() > 0) {
             return response([
                 'success' => false,
-                'message' => "Campul {$request->fieldName} nu a putut fi actualizat deoarece inregistrarea nu mai exista."
-            ],500);
+                'message' => "Campul {$request->fieldName} trebuie sa contina o valoare numerica.",
+            ], 500);
+        }
 
-        $obj->$field = $value;
-        $obj->save();
+        $model->{$attribute} = $value;
+        $model->save();
 
         return response([
             'success' => true,
-            'message' =>"Campul {$request->fieldName} a fost actualizat cu success.",
-            'obj'=>$obj,
-        ],200);
+            'message' => "Campul {$request->fieldName} a fost actualizat cu success.",
+            'obj'     => $model,
+        ], 200);
     }
 }

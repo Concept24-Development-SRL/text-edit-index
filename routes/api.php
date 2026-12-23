@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,4 +13,4 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('/update', 'Concept24\TextEditIndex\Http\Controllers\TextEditIndexController@update');
+Route::post('/update/{resource}', 'Concept24\TextEditIndex\Http\Controllers\TextEditIndexController@update');

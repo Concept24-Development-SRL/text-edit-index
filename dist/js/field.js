@@ -85,13 +85,11 @@ __webpack_require__.r(__webpack_exports__);
      * Update the field's internal value.
      */
     handleChange: function handleChange(value) {
-      Nova.request().post('/concept24/text-edit-index/update', {
-        'object': this.field.object,
+      Nova.request().post("/concept24/text-edit-index/update/".concat(this.resourceName), {
         'id': this.field.objID,
         'field': this.field.field,
         'value': this.value,
-        'fieldName': this.field.name,
-        'value_type': this.field.value_type
+        'fieldName': this.field.name
       }).then(function (data) {
         if (data.data.success) Nova.success(data.data.message);
       });
@@ -180,7 +178,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: $props.field.name,
     type: $props.field.type,
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full form-control form-input form-input-bordered", _ctx.errorClasses]),
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["text-edit-index-input w-full form-control form-input form-input-bordered", _ctx.errorClasses]),
     placeholder: $props.field.name,
     "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
       return $data.value = $event;

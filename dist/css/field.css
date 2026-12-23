@@ -1,2 +1,6 @@
 /* Nova Field CSS */
 
+/* Coloana din lista Nova se strânge la 24–31px în tabelele late: câmpul rămâne lizibil. */
+.text-edit-index-input {
+    min-width: 7rem;
+}

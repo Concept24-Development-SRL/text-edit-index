@@ -3,7 +3,7 @@
         <input
                 :id="field.name"
                 :type="field.type"
-                class="w-full form-control form-input form-input-bordered"
+                class="text-edit-index-input w-full form-control form-input form-input-bordered"
                 :class="errorClasses"
                 :placeholder="field.name"
                 v-model="value"
@@ -39,13 +39,11 @@
             handleChange(value) {
 
 
-                Nova.request().post('/concept24/text-edit-index/update',{
-                        'object':this.field.object,
+                Nova.request().post(`/concept24/text-edit-index/update/${this.resourceName}`,{
                         'id': this.field.objID,
                         'field': this.field.field,
                         'value': this.value,
                         'fieldName':this.field.name,
-                        'value_type': this.field.value_type,
                     })
                     .then(data=>{
                         if (data.data.success)

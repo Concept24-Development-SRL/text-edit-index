@@ -3,10 +3,9 @@
 namespace Concept24\TextEditIndex;
 
 use Illuminate\Support\Facades\Route;
-use Laravel\Nova\Http\Middleware\Authorize;
-use Laravel\Nova\Nova;
-use Laravel\Nova\Events\ServingNova;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Nova\Events\ServingNova;
+use Laravel\Nova\Nova;
 
 class FieldServiceProvider extends ServiceProvider
 {
@@ -17,7 +16,7 @@ class FieldServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->app->booted(function(){
+        $this->app->booted(function () {
             $this->routes();
         });
 
@@ -29,13 +28,13 @@ class FieldServiceProvider extends ServiceProvider
 
     protected function routes()
     {
-       if ($this->app->routesAreCached()){
-           return;
-       }
+        if ($this->app->routesAreCached()) {
+            return;
+        }
 
-        Route::middleware(['nova'])
-                ->prefix('concept24/text-edit-index')
-                ->group(__DIR__.'/../routes/api.php');
+        Route::middleware(['nova:api'])
+            ->prefix('concept24/text-edit-index')
+            ->group(__DIR__.'/../routes/api.php');
 
     }
 

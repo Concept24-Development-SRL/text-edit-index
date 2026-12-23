@@ -1,6 +1,6 @@
 <?php
 
-
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,12 +22,12 @@ use Illuminate\Support\Facades\Route;
 //
 // });
 
-Route::get('/update',function(\Illuminate\Http\Request $request){
+Route::get('/update', function (Request $request) {
 
     return [
-         'success'=>true,
-     ];
+        'success'=> true,
+    ];
 
 });
 
-//Route::get('/updateField', 'TextEditIndexController@updateField');
+// Route::get('/updateField', 'TextEditIndexController@updateField');

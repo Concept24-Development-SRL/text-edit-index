@@ -12,5 +12,4 @@ class TextEditIndex extends Field
      * @var string
      */
     public $component = 'text-edit-index';
-
 }
